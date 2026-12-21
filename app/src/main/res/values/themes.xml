@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.App" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="appBg">#0F0D0A</item>
+        <item name="appSurface">#1A1712</item>
+        <item name="appSurface2">#241F17</item>
+        <item name="appStroke">#3A3020</item>
+        <item name="appText">#F5EFE3</item>
+        <item name="appMuted">#A89C86</item>
+        <item name="appAccent">#FFD877</item>
+        <item name="appHeaderTop">#2A1F0C</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#1A1712</item>
+        <item name="colorOnSurface">#F5EFE3</item>
+        <item name="colorOnSurfaceVariant">#A89C86</item>
+        <item name="colorOutline">#3A3020</item>
+        <item name="android:colorBackground">#0F0D0A</item>
+        <item name="android:textColorPrimary">#F5EFE3</item>
+        <item name="android:textColorSecondary">#A89C86</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#0F0D0A</item>
+        <item name="android:statusBarColor">#2A1F0C</item>
+        <item name="android:navigationBarColor">#0F0D0A</item>
+    </style>
+    <style name="Theme.App.Share" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="appBg">#0F0D0A</item>
+        <item name="appSurface">#1A1712</item>
+        <item name="appSurface2">#241F17</item>
+        <item name="appStroke">#3A3020</item>
+        <item name="appText">#F5EFE3</item>
+        <item name="appMuted">#A89C86</item>
+        <item name="appAccent">#FFD877</item>
+        <item name="appHeaderTop">#2A1F0C</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#1A1712</item>
+        <item name="colorOnSurface">#F5EFE3</item>
+        <item name="colorOnSurfaceVariant">#A89C86</item>
+        <item name="colorOutline">#3A3020</item>
+        <item name="android:colorBackground">#0F0D0A</item>
+        <item name="android:textColorPrimary">#F5EFE3</item>
+        <item name="android:textColorSecondary">#A89C86</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#0F0D0A</item>
+    </style>
+    <style name="Theme.AppLight" parent="Theme.Material3.Light.NoActionBar">
+        <item name="appBg">#FBF6EA</item>
+        <item name="appSurface">#FFFFFF</item>
+        <item name="appSurface2">#F5EDDB</item>
+        <item name="appStroke">#E7D8B5</item>
+        <item name="appText">#22190A</item>
+        <item name="appMuted">#7A6B50</item>
+        <item name="appAccent">#9A6B10</item>
+        <item name="appHeaderTop">#F3E1B4</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#22190A</item>
+        <item name="colorOnSurfaceVariant">#7A6B50</item>
+        <item name="colorOutline">#E7D8B5</item>
+        <item name="android:colorBackground">#FBF6EA</item>
+        <item name="android:textColorPrimary">#22190A</item>
+        <item name="android:textColorSecondary">#7A6B50</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#FBF6EA</item>
+        <item name="android:statusBarColor">#F3E1B4</item>
+        <item name="android:navigationBarColor">#FBF6EA</item>
+    </style>
+    <style name="Theme.AppLight.Share" parent="Theme.Material3.Light.NoActionBar">
+        <item name="appBg">#FBF6EA</item>
+        <item name="appSurface">#FFFFFF</item>
+        <item name="appSurface2">#F5EDDB</item>
+        <item name="appStroke">#E7D8B5</item>
+        <item name="appText">#22190A</item>
+        <item name="appMuted">#7A6B50</item>
+        <item name="appAccent">#9A6B10</item>
+        <item name="appHeaderTop">#F3E1B4</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#22190A</item>
+        <item name="colorOnSurfaceVariant">#7A6B50</item>
+        <item name="colorOutline">#E7D8B5</item>
+        <item name="android:colorBackground">#FBF6EA</item>
+        <item name="android:textColorPrimary">#22190A</item>
+        <item name="android:textColorSecondary">#7A6B50</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#FBF6EA</item>
+    </style>
+    <style name="Theme.AppBlack" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="appBg">#000000</item>
+        <item name="appSurface">#0B0A08</item>
+        <item name="appSurface2">#15130F</item>
+        <item name="appStroke">#2A2418</item>
+        <item name="appText">#F5EFE3</item>
+        <item name="appMuted">#9C917C</item>
+        <item name="appAccent">#FFD877</item>
+        <item name="appHeaderTop">#1C1406</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#0B0A08</item>
+        <item name="colorOnSurface">#F5EFE3</item>
+        <item name="colorOnSurfaceVariant">#9C917C</item>
+        <item name="colorOutline">#2A2418</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:textColorPrimary">#F5EFE3</item>
+        <item name="android:textColorSecondary">#9C917C</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#1C1406</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+    <style name="Theme.AppBlack.Share" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="appBg">#000000</item>
+        <item name="appSurface">#0B0A08</item>
+        <item name="appSurface2">#15130F</item>
+        <item name="appStroke">#2A2418</item>
+        <item name="appText">#F5EFE3</item>
+        <item name="appMuted">#9C917C</item>
+        <item name="appAccent">#FFD877</item>
+        <item name="appHeaderTop">#1C1406</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold_dark</item>
+        <item name="colorSecondary">@color/red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#0B0A08</item>
+        <item name="colorOnSurface">#F5EFE3</item>
+        <item name="colorOnSurfaceVariant">#9C917C</item>
+        <item name="colorOutline">#2A2418</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:textColorPrimary">#F5EFE3</item>
+        <item name="android:textColorSecondary">#9C917C</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+
+    <style name="Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/appSurface</item>
+        <item name="cardCornerRadius">22dp</item>
+        <item name="strokeColor">?attr/appStroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="GoldButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/gold</item>
+        <item name="android:textColor">@color/on_gold</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">54dp</item>
+    </style>
+
+    <style name="GhostButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">?attr/appStroke</item>
+        <item name="android:textColor">?attr/appAccent</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">54dp</item>
+    </style>
+
+    <style name="Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeColor">@color/gold</item>
+        <item name="boxBackgroundColor">?attr/appSurface2</item>
+        <item name="hintTextColor">@color/gold</item>
+    </style>
+    <style name="ThemeBtn" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="strokeColor">?attr/appStroke</item>
+        <item name="android:textColor">@color/theme_btn_text</item>
+        <item name="backgroundTint">@color/theme_btn_bg</item>
+    </style>
+</resources>

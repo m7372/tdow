@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0A0908</color>
+    <color name="surface">#16140F</color>
+    <color name="surface2">#211D15</color>
+    <color name="stroke">#3A3020</color>
+    <color name="gold">#E6B54A</color>
+    <color name="gold_light">#FFD877</color>
+    <color name="gold_dark">#A8791F</color>
+    <color name="red">#C8202A</color>
+    <color name="text">#F5EFE3</color>
+    <color name="muted">#A89C86</color>
+    <color name="on_gold">#1A1203</color>
+</resources>
