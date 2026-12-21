@@ -145,7 +145,7 @@ class DownloadService : Service() {
             req.addOption("--no-mtime")
             req.addOption("--no-part")
             req.addOption("--newline")
-            Engine.robust(req, 1)
+            Engine.robust(req, 1, url)
             req.addOption("-o", File(dir, "media.%(ext)s").absolutePath)
             if (audio) {
                 req.addOption("-x")

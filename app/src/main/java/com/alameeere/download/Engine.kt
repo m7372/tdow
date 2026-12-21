@@ -82,14 +82,16 @@ object Engine {
     private val UA = "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
 
     /** Extra options used on retries: robust networking for weak/filtered connections. */
-    fun robust(req: YoutubeDLRequest, level: Int) {
+    fun robust(req: YoutubeDLRequest, level: Int, url: String = "") {
         req.addOption("--socket-timeout", "30")
         req.addOption("--retries", "5")
         req.addOption("--extractor-retries", "3")
         if (level >= 1) {
             req.addOption("--no-check-certificates")
             req.addOption("--force-ipv4")
-            req.addOption("--user-agent", UA)
+            // TikTok returns an empty page ("Video not available, status code 0") for a mobile
+            // browser user-agent, so keep yt-dlp's own default user-agent for TikTok links.
+            if (!url.contains("tiktok", true)) req.addOption("--user-agent", UA)
         }
     }
 
@@ -99,7 +101,7 @@ object Engine {
         req.addOption("--no-playlist")
         req.addOption("--no-warnings")
         req.addOption("--playlist-items", "1")
-        robust(req, level)
+        robust(req, level, url)
         return YoutubeDL.getInstance().execute(req, null, null).out
     }
 
