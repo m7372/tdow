@@ -1,0 +1,64 @@
+{
+  "status": 201,
+  "body": {
+    "sha": "48cd2b3c54ea10c8764ec302167d317cf844712e",
+    "url": "https://api.github.com/repos/m7372/tdow/git/trees/48cd2b3c54ea10c8764ec302167d317cf844712e",
+    "tree": [
+      {
+        "path": ".github",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "8da4cd3eb86205931c6f87ea3e92214f020a9b7e",
+        "url": "https://api.github.com/repos/m7372/tdow/git/trees/8da4cd3eb86205931c6f87ea3e92214f020a9b7e"
+      },
+      {
+        "path": ".gitignore",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d6fc43c1298c1d580b1020e0bd773d9064203fbb",
+        "size": 52,
+        "url": "https://api.github.com/repos/m7372/tdow/git/blobs/d6fc43c1298c1d580b1020e0bd773d9064203fbb"
+      },
+      {
+        "path": "README.md",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a03c5f92653c167767c472e61b6f9d5d5da04f39",
+        "size": 459,
+        "url": "https://api.github.com/repos/m7372/tdow/git/blobs/a03c5f92653c167767c472e61b6f9d5d5da04f39"
+      },
+      {
+        "path": "app",
+        "mode": "040000",
+        "type": "tree",
+        "sha": "1471d4628808c5779ab964b039690bd0865c8b6d",
+        "url": "https://api.github.com/repos/m7372/tdow/git/trees/1471d4628808c5779ab964b039690bd0865c8b6d"
+      },
+      {
+        "path": "build.gradle",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "84230690570b0f736b06d0f2669d1700932d0325",
+        "size": 139,
+        "url": "https://api.github.com/repos/m7372/tdow/git/blobs/84230690570b0f736b06d0f2669d1700932d0325"
+      },
+      {
+        "path": "gradle.properties",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "73403e4fc822ce5be20e6b4bf4a0e62ac3e463aa",
+        "size": 133,
+        "url": "https://api.github.com/repos/m7372/tdow/git/blobs/73403e4fc822ce5be20e6b4bf4a0e62ac3e463aa"
+      },
+      {
+        "path": "settings.gradle",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "431eff46e3b26a9e58b8a685d0b75a9f05c197b3",
+        "size": 288,
+        "url": "https://api.github.com/repos/m7372/tdow/git/blobs/431eff46e3b26a9e58b8a685d0b75a9f05c197b3"
+      }
+    ],
+    "truncated": false
+  }
+}

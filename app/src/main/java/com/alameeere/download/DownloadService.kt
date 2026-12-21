@@ -176,8 +176,8 @@ class DownloadService : Service() {
             History.dropFailed(this, url)
             History.add(this, HistoryItem(System.currentTimeMillis(), name, uri.toString(), mime, saved.path, saved.size, audio, url))
 
-            val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            val view = PlayerActivity.intent(this, uri, mime, name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val done = NotificationCompat.Builder(this, CH_DONE)
                 .setSmallIcon(R.drawable.ic_stat_download)
                 .setContentTitle("✅ اكتمل التنزيل")

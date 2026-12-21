@@ -129,12 +129,9 @@ class MainActivity : AppCompatActivity() {
                 btnJobAction.text = "فتح"
                 btnJobAction.visibility = View.VISIBLE
                 btnJobAction.setOnClickListener {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(s.uri, s.mime)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                    } catch (_: Throwable) {
-                        Toast.makeText(this, "افتح المعرض لمشاهدة الفيديو", Toast.LENGTH_SHORT).show()
-                    }
+                    val u = s.uri
+                    if (u != null) PlayerActivity.open(this, u, s.mime, s.title)
+                    else Toast.makeText(this, "افتح المعرض لمشاهدة الفيديو", Toast.LENGTH_SHORT).show()
                 }
             }
             JobState.ERROR, JobState.CANCELED -> {

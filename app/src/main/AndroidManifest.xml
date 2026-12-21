@@ -51,6 +51,13 @@
             android:name=".HistoryActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:supportsPictureInPicture="false"
+            android:theme="@style/Theme.Player" />
+
         <service
             android:name=".DownloadService"
             android:exported="false"

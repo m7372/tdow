@@ -145,12 +145,7 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     private fun open(item: HistoryItem) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(item.uri), item.mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-        } catch (_: Throwable) {
-            Toast.makeText(this, "لا يوجد تطبيق لفتح هذا الملف", Toast.LENGTH_SHORT).show()
-        }
+        PlayerActivity.open(this, Uri.parse(item.uri), item.mime, item.title)
     }
 
     private fun share(item: HistoryItem) {
