@@ -52,9 +52,19 @@ class HistoryActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
     }
 
+    private val busListener: (JobStatus) -> Unit = {
+        if (it.state == JobState.DONE || it.state == JobState.ERROR) load()
+    }
+
     override fun onResume() {
         super.onResume()
+        DownloadBus.add(busListener)
         load()
+    }
+
+    override fun onPause() {
+        DownloadBus.remove(busListener)
+        super.onPause()
     }
 
     private fun load() {
@@ -77,17 +87,44 @@ class HistoryActivity : AppCompatActivity() {
                 if (item.size > 0) Names.size(item.size) else null,
                 DateUtils.getRelativeTimeSpanString(item.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
             ).joinToString(" • ")
-            v.findViewById<TextView>(R.id.hMeta).text = meta
+            val metaTv = v.findViewById<TextView>(R.id.hMeta)
+            metaTv.text = meta
+            val btnOpen = v.findViewById<MaterialButton>(R.id.hOpen)
+            val btnShare = v.findViewById<MaterialButton>(R.id.hShare)
+            val btnRetry = v.findViewById<MaterialButton>(R.id.hRetry)
+            if (item.failed) {
+                metaTv.text = "⚠️ فشل التنزيل • " + DateUtils.getRelativeTimeSpanString(item.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+                metaTv.setTextColor(0xFFE5484D.toInt())
+                v.findViewById<TextView>(R.id.hError).apply { text = item.error; visibility = View.VISIBLE }
+                btnOpen.visibility = View.GONE
+                btnShare.visibility = View.GONE
+                btnRetry.visibility = View.VISIBLE
+                btnRetry.setOnClickListener { retry(item, btnRetry) }
+                v.findViewById<MaterialButton>(R.id.hDelete).text = "🗑 إزالة"
+            }
             val thumb = v.findViewById<ImageView>(R.id.hThumb)
             val icon = v.findViewById<TextView>(R.id.hIcon)
             icon.text = if (item.audio) "🎵" else "🎬"
             loadThumb(item, thumb, icon)
-            v.findViewById<View>(R.id.hMain).setOnClickListener { open(item) }
-            v.findViewById<MaterialButton>(R.id.hOpen).setOnClickListener { open(item) }
-            v.findViewById<MaterialButton>(R.id.hShare).setOnClickListener { share(item) }
+            v.findViewById<View>(R.id.hMain).setOnClickListener { if (item.failed) retry(item, btnRetry) else open(item) }
+            btnOpen.setOnClickListener { open(item) }
+            btnShare.setOnClickListener { share(item) }
             v.findViewById<MaterialButton>(R.id.hDelete).setOnClickListener { confirmDelete(item) }
             list.addView(v)
         }
+    }
+
+    private fun retry(item: HistoryItem, b: MaterialButton) {
+        if (!Engine.online(this)) {
+            Toast.makeText(this, Engine.friendly(OfflineException()), Toast.LENGTH_LONG).show()
+            return
+        }
+        b.isEnabled = false
+        b.text = "جاري التنزيل…"
+        History.remove(this, item)
+        DownloadService.start(this, item.source, item.selector.ifBlank { "b" }, item.audio, item.title)
+        Toast.makeText(this, "⬇️ أُعيد التنزيل — تابع من الإشعارات", Toast.LENGTH_SHORT).show()
+        list.postDelayed({ load() }, 600)
     }
 
     private fun loadThumb(item: HistoryItem, iv: ImageView, icon: TextView) {
@@ -126,6 +163,7 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(item: HistoryItem) {
+        if (item.failed) { removed(item, false); return }
         MaterialAlertDialogBuilder(this)
             .setTitle("حذف الملف؟")
             .setMessage("سيُحذف «${item.title}» من جهازك نهائياً.")

@@ -16,7 +16,10 @@ data class HistoryItem(
     val path: String?,
     val size: Long,
     val audio: Boolean,
-    val source: String
+    val source: String,
+    val failed: Boolean = false,
+    val error: String = "",
+    val selector: String = ""
 )
 
 object History {
@@ -33,7 +36,8 @@ object History {
             val o = arr.optJSONObject(i) ?: continue
             out.add(HistoryItem(
                 o.optLong("t"), o.optString("title"), o.optString("uri"), o.optString("mime"),
-                o.optString("path").ifBlank { null }, o.optLong("size"), o.optBoolean("audio"), o.optString("src")
+                o.optString("path").ifBlank { null }, o.optLong("size"), o.optBoolean("audio"), o.optString("src"),
+                o.optBoolean("failed"), o.optString("err"), o.optString("sel")
             ))
         }
         return out
@@ -44,7 +48,8 @@ object History {
         val arr = JSONArray()
         list.take(MAX).forEach {
             arr.put(JSONObject().put("t", it.time).put("title", it.title).put("uri", it.uri).put("mime", it.mime)
-                .put("path", it.path ?: "").put("size", it.size).put("audio", it.audio).put("src", it.source))
+                .put("path", it.path ?: "").put("size", it.size).put("audio", it.audio).put("src", it.source)
+                .put("failed", it.failed).put("err", it.error).put("sel", it.selector))
         }
         prefs(ctx).edit().putString(KEY, arr.toString()).apply()
     }
@@ -52,6 +57,12 @@ object History {
     @Synchronized
     fun add(ctx: Context, item: HistoryItem) {
         val l = all(ctx); l.add(0, item); write(ctx, l)
+    }
+
+    /** A failed attempt for the same link is replaced by the newest result. */
+    @Synchronized
+    fun dropFailed(ctx: Context, url: String) {
+        write(ctx, all(ctx).filterNot { it.failed && it.source == url })
     }
 
     @Synchronized
@@ -71,7 +82,7 @@ object History {
     /** Drops entries whose files were deleted outside the app. */
     fun prune(ctx: Context): List<HistoryItem> {
         val l = all(ctx)
-        val keep = l.filter { exists(ctx, it) }
+        val keep = l.filter { it.failed || exists(ctx, it) }
         if (keep.size != l.size) write(ctx, keep)
         return keep
     }

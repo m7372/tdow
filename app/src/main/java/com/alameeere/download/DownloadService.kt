@@ -28,11 +28,13 @@ class DownloadService : Service() {
         private const val CH_DONE = "downloads_done"
         const val ACTION_CANCEL = "cancel"
 
-        fun start(ctx: Context, url: String, opt: Option, name: String) {
+        fun start(ctx: Context, url: String, opt: Option, name: String) = start(ctx, url, opt.selector, opt.audioOnly, name)
+
+        fun start(ctx: Context, url: String, sel: String, audio: Boolean, name: String) {
             val i = Intent(ctx, DownloadService::class.java)
                 .putExtra("url", url)
-                .putExtra("sel", opt.selector)
-                .putExtra("audio", opt.audioOnly)
+                .putExtra("sel", sel)
+                .putExtra("audio", audio)
                 .putExtra("name", name)
             ContextCompat.startForegroundService(ctx, i)
         }
@@ -117,6 +119,12 @@ class DownloadService : Service() {
         try { NotificationManagerCompat.from(this).notify(nid, n) } catch (_: SecurityException) {}
     }
 
+    private fun failed(url: String, sel: String, audio: Boolean, name: String, msg: String) {
+        History.dropFailed(this, url)
+        History.add(this, HistoryItem(System.currentTimeMillis(), name, "", "", null, 0, audio, url,
+            failed = true, error = msg, selector = sel))
+    }
+
     private fun run(id: String, nid: Int, url: String, sel: String, audio: Boolean, name: String) {
         val dir = File(cacheDir, "dl/$id").apply { mkdirs() }
         DownloadBus.post(JobStatus(id, name, 0, JobState.RUNNING, "جاري التحضير…"))
@@ -124,6 +132,7 @@ class DownloadService : Service() {
             val msg = Engine.friendly(OfflineException())
             NotificationManagerCompat.from(this).cancel(nid)
             DownloadBus.post(JobStatus(id, name, 0, JobState.ERROR, msg))
+            failed(url, sel, audio, name, msg)
             dir.deleteRecursively()
             return
         }
@@ -164,6 +173,7 @@ class DownloadService : Service() {
                 ?: throw Exception("لم يتم العثور على الملف بعد التنزيل")
             val saved = Saver.save(this, file, name, audio)
             val uri = saved.uri; val mime = saved.mime
+            History.dropFailed(this, url)
             History.add(this, HistoryItem(System.currentTimeMillis(), name, uri.toString(), mime, saved.path, saved.size, audio, url))
 
             val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
@@ -197,6 +207,7 @@ class DownloadService : Service() {
                     .build()
                 notify(nid + 200000, n)
                 DownloadBus.post(JobStatus(id, name, 0, JobState.ERROR, msg))
+                failed(url, sel, audio, name, msg)
             }
         } finally {
             dir.deleteRecursively()
