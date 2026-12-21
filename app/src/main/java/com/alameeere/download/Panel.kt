@@ -75,7 +75,7 @@ class Panel(
         status("جاري جلب الفيديو والجودات…", false)
         job = act.lifecycleScope.launch {
             try {
-                val i = Engine.fetch(url)
+                val i = Engine.fetch(act, url) { status(it, false) }
                 info = i
                 show(i)
                 status(null, false)

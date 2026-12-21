@@ -24,6 +24,8 @@ data class MediaInfo(
     val options: List<Option>
 )
 
+class OfflineException : Exception("offline")
+
 object Engine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val ready = CompletableDeferred<Boolean>()
@@ -67,17 +69,81 @@ object Engine {
     fun version(ctx: Context): String =
         try { YoutubeDL.getInstance().versionName(ctx) ?: YoutubeDL.getInstance().version(ctx) ?: "" } catch (_: Throwable) { "" }
 
-    suspend fun fetch(url: String): MediaInfo = withContext(Dispatchers.IO) {
-        if (!await()) throw Exception("تعذّر تشغيل محرك التنزيل: ${initError ?: ""}")
+    /** Real connectivity check — the device has a network that reaches the internet. */
+    fun online(ctx: Context): Boolean {
+        return try {
+            val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java) ?: return true
+            val n = cm.activeNetwork ?: return false
+            val c = cm.getNetworkCapabilities(n) ?: return false
+            c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (_: Throwable) { true }
+    }
+
+    private val UA = "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
+
+    /** Extra options used on retries: robust networking for weak/filtered connections. */
+    fun robust(req: YoutubeDLRequest, level: Int) {
+        req.addOption("--socket-timeout", "30")
+        req.addOption("--retries", "5")
+        req.addOption("--extractor-retries", "3")
+        if (level >= 1) {
+            req.addOption("--no-check-certificates")
+            req.addOption("--force-ipv4")
+            req.addOption("--user-agent", UA)
+        }
+    }
+
+    private fun runInfo(url: String, level: Int): String {
         val req = YoutubeDLRequest(url)
         req.addOption("--dump-single-json")
         req.addOption("--no-playlist")
         req.addOption("--no-warnings")
         req.addOption("--playlist-items", "1")
-        val out = YoutubeDL.getInstance().execute(req, null, null).out
-        val start = out.indexOf('{')
+        robust(req, level)
+        return YoutubeDL.getInstance().execute(req, null, null).out
+    }
+
+    @Volatile private var updatedThisSession = false
+
+    private fun forceUpdate(ctx: Context) {
+        if (updatedThisSession) return
+        updatedThisSession = true
+        try {
+            val st = YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.NIGHTLY)
+            ctx.getSharedPreferences("engine", 0).edit().putLong("last", System.currentTimeMillis()).apply()
+            if (st != null) return
+        } catch (_: Throwable) {}
+        try { YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.STABLE) } catch (_: Throwable) {}
+    }
+
+    suspend fun fetch(ctx: Context, url: String, onStep: (String) -> Unit = {}): MediaInfo = withContext(Dispatchers.IO) {
+        if (!online(ctx)) throw OfflineException()
+        if (!await()) throw Exception("تعذّر تشغيل محرك التنزيل: ${initError ?: ""}")
+        var last: Throwable? = null
+        var out: String? = null
+        for (attempt in 0..2) {
+            try {
+                out = runInfo(url, if (attempt == 0) 0 else 1)
+                break
+            } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                last = e
+                val l = (e.message ?: "").lowercase(Locale.ROOT)
+                if (l.contains("unsupported url") || l.contains("private") || l.contains("removed")) break
+                if (!online(ctx)) throw OfflineException()
+                when (attempt) {
+                    0 -> withContext(Dispatchers.Main) { onStep("محاولة ثانية بإعدادات اتصال أقوى…") }
+                    1 -> {
+                        withContext(Dispatchers.Main) { onStep("جاري تحديث محرك التنزيل وإعادة المحاولة…") }
+                        forceUpdate(ctx.applicationContext)
+                    }
+                }
+            }
+        }
+        val o = out ?: throw (last ?: Exception("تعذّر جلب الفيديو"))
+        val start = o.indexOf('{')
         if (start < 0) throw Exception("لم يتم العثور على فيديو في هذا الرابط")
-        var j = JSONObject(out.substring(start))
+        var j = JSONObject(o.substring(start))
         if (!j.has("formats") && j.has("entries")) {
             val e = j.optJSONArray("entries")
             if (e != null && e.length() > 0) j = e.getJSONObject(0)
@@ -162,21 +228,22 @@ object Engine {
     }
 
     fun friendly(e: Throwable): String {
+        if (e is OfflineException) return "الجهاز غير متصل بالإنترنت. شغّل الواي فاي أو البيانات وحاول مرة أخرى"
         val m = e.message ?: return "حدث خطأ غير متوقع"
         val l = m.lowercase(Locale.ROOT)
+        val detail = (m.lines().lastOrNull { it.contains("ERROR", true) } ?: m.lines().firstOrNull { it.isNotBlank() } ?: m)
+            .replace("ERROR:", "").trim().take(160)
         return when {
             l.contains("unsupported url") -> "هذا الرابط غير مدعوم"
             l.contains("private") || l.contains("login") || l.contains("sign in") || l.contains("cookies") ->
                 "الفيديو خاص أو يتطلب تسجيل دخول في المنصة"
-            l.contains("unable to download webpage") || l.contains("timed out") || l.contains("network") ->
-                "تحقق من اتصال الإنترنت وحاول مرة أخرى"
             l.contains("not available") || l.contains("removed") || l.contains("404") -> "الفيديو غير متاح أو محذوف"
             l.contains("no video") -> "لا يوجد فيديو في هذا المنشور"
-            else -> {
-                val line = m.lines().lastOrNull { it.contains("ERROR", true) } ?: m.lines().firstOrNull { it.isNotBlank() } ?: m
-                "تعذّر التنزيل: " + line.replace("ERROR:", "").trim().take(160) +
-                    "\nجرّب «تحديث المحرك» ثم أعد المحاولة."
-            }
+            l.contains("403") || l.contains("429") || l.contains("blocked") ->
+                "المنصة رفضت الطلب مؤقتاً. جرّب بعد دقيقة أو شغّل/أطفئ VPN.\n($detail)"
+            l.contains("timed out") || l.contains("unable to download webpage") || l.contains("ssl") || l.contains("network") ->
+                "تعذّر الوصول إلى المنصة رغم وجود الإنترنت، قد تكون محجوبة في شبكتك. جرّب شبكة أخرى أو VPN.\n($detail)"
+            else -> "تعذّر التنزيل: $detail\nجرّب «تحديث المحرك» ثم أعد المحاولة."
         }
     }
 }

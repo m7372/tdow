@@ -120,6 +120,13 @@ class DownloadService : Service() {
     private fun run(id: String, nid: Int, url: String, sel: String, audio: Boolean, name: String) {
         val dir = File(cacheDir, "dl/$id").apply { mkdirs() }
         DownloadBus.post(JobStatus(id, name, 0, JobState.RUNNING, "جاري التحضير…"))
+        if (!Engine.online(this)) {
+            val msg = Engine.friendly(OfflineException())
+            NotificationManagerCompat.from(this).cancel(nid)
+            DownloadBus.post(JobStatus(id, name, 0, JobState.ERROR, msg))
+            dir.deleteRecursively()
+            return
+        }
         var lastUpdate = 0L
         try {
             val req = YoutubeDLRequest(url)
@@ -129,6 +136,7 @@ class DownloadService : Service() {
             req.addOption("--no-mtime")
             req.addOption("--no-part")
             req.addOption("--newline")
+            Engine.robust(req, 1)
             req.addOption("-o", File(dir, "media.%(ext)s").absolutePath)
             if (audio) {
                 req.addOption("-x")
@@ -154,7 +162,9 @@ class DownloadService : Service() {
                 ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }
                 ?.maxByOrNull { it.length() }
                 ?: throw Exception("لم يتم العثور على الملف بعد التنزيل")
-            val (uri, mime) = Saver.save(this, file, name, audio)
+            val saved = Saver.save(this, file, name, audio)
+            val uri = saved.uri; val mime = saved.mime
+            History.add(this, HistoryItem(System.currentTimeMillis(), name, uri.toString(), mime, saved.path, saved.size, audio, url))
 
             val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

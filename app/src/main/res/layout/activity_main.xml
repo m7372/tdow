@@ -85,6 +85,14 @@
                 android:id="@+id/panel"
                 layout="@layout/panel_download" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHistory"
+                style="@style/GhostButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="📂  سجل التنزيلات" />
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/jobCard"
                 style="@style/Card"

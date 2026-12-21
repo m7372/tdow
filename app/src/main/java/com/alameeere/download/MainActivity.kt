@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var jobProgress: LinearProgressIndicator
     private lateinit var btnJobAction: MaterialButton
     private lateinit var tvVersion: TextView
+    private var jobMuted = 0
 
     private val listener: (JobStatus) -> Unit = { render(it) }
 
@@ -54,6 +55,9 @@ class MainActivity : AppCompatActivity() {
             if (t != Themes.get(this)) { Themes.set(this, t); recreate() }
         }
 
+        findViewById<MaterialButton>(R.id.btnHistory).setOnClickListener {
+            startActivity(Intent(this, HistoryActivity::class.java))
+        }
         findViewById<MaterialButton>(R.id.btnAppUpdate).setOnClickListener { Updater.check(this, true) }
         findViewById<MaterialButton>(R.id.btnEngine).setOnClickListener { b ->
             b.isEnabled = false
@@ -103,6 +107,8 @@ class MainActivity : AppCompatActivity() {
     private fun render(s: JobStatus) {
         jobCard.visibility = View.VISIBLE
         tvJobTitle.text = s.title
+        if (jobMuted == 0) jobMuted = tvJobState.currentTextColor
+        tvJobState.setTextColor(jobMuted)
         tvJobState.text = s.message
         when (s.state) {
             JobState.RUNNING -> {
@@ -132,6 +138,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             JobState.ERROR, JobState.CANCELED -> {
+                if (s.state == JobState.ERROR) tvJobState.setTextColor(0xFFE5484D.toInt())
                 jobProgress.visibility = View.GONE
                 btnJobAction.visibility = View.GONE
             }

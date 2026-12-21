@@ -10,6 +10,8 @@ import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import java.io.File
 
+data class Saved(val uri: Uri, val mime: String, val path: String?, val size: Long)
+
 object Saver {
     const val FOLDER = "AlameereDownload"
 
@@ -25,7 +27,8 @@ object Saver {
         else -> if (audio) "audio/*" else "video/mp4"
     }
 
-    fun save(ctx: Context, file: File, name: String, audio: Boolean): Pair<Uri, String> {
+    fun save(ctx: Context, file: File, name: String, audio: Boolean): Saved {
+        val len = file.length()
         val ext = file.extension.ifBlank { if (audio) "mp3" else "mp4" }
         val mime = mime(ext, audio)
         val display = "$name.$ext"
@@ -49,7 +52,7 @@ object Saver {
             cv.clear()
             cv.put(MediaStore.MediaColumns.IS_PENDING, 0)
             cr.update(uri, cv, null, null)
-            return uri to mime
+            return Saved(uri, mime, null, len)
         } else {
             @Suppress("DEPRECATION")
             val base = Environment.getExternalStoragePublicDirectory(if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES)
@@ -59,7 +62,7 @@ object Saver {
             while (f.exists()) { f = File(d, "$name ($i).$ext"); i++ }
             file.copyTo(f)
             MediaScannerConnection.scanFile(ctx, arrayOf(f.path), arrayOf(mime), null)
-            return FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f) to mime
+            return Saved(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f), mime, f.absolutePath, len)
         }
     }
 }
